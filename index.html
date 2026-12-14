@@ -1,0 +1,3183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="riso">
+  <title>報紙尋寶與主題剪報｜媒體素養與資訊探索五關卡</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Riso style tokens */
+      --background: #f7f3ea;
+      --surface-container-low: #ffffff;
+      --surface-container: #efe8d8;
+      --surface-container-high: #fff8b3;
+
+      --on-surface: #1d2a5a;
+      --on-surface-variant: #3d4775;
+
+      --outline: #1d2a5a;
+      --outline-variant: #c3c6d9;
+
+      --primary: #006aa8;
+      --on-primary: #ffffff;
+      --primary-container: #ffe800;
+      --on-primary-container: #1d2a5a;
+      --secondary: #ff52b4;
+      --tertiary: #d00074;
+      --error: #c0262d;
+      --on-error: #ffffff;
+
+      --data-1: #0078bf;
+      --data-2: #d00074;
+      --data-3: #1d2a5a;
+      --data-4: #d9531e;
+      --data-context: #b4b8cc;
+
+      /* Fonts (Noto Sans TC first for zh-Hant-TW readability) */
+      --font-headline: 'Noto Sans TC', 'Archivo', sans-serif;
+      --font-body: 'Noto Sans TC', 'Work Sans', sans-serif;
+      --font-label: 'Space Mono', 'Noto Sans TC', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+      --ink-border: 2px solid var(--outline);
+      --ink-border-dashed: 2px dashed var(--outline);
+      --offset-pink: 5px 5px 0 var(--secondary);
+      --offset-blue: 5px 5px 0 var(--primary);
+      --offset-sm: 3px 3px 0 var(--primary);
+      --offset-sm-pink: 3px 3px 0 var(--secondary);
+      --halftone: radial-gradient(rgb(29 42 90 / 0.07) 1px, transparent 1.2px);
+      --halftone-size: 6px 6px;
+
+      /* 2. Semantic & UI state tokens harmonized with Riso */
+      --positive: #0c7c59;
+      --on-positive: #ffffff;
+      --positive-surface: #e0f5ec;
+      --warning: #9e4700;
+      --warning-surface: #fff2d6;
+      --error-surface: #fdeaea;
+      --pink-surface: #ffe5f4;
+      --blue-surface: #e3f2fc;
+      --focus: var(--primary);
+
+      /* 3. Type scale (Focused Tool) */
+      --display-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.65rem);
+      --headline-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.02rem);
+      --label-size: 0.78rem;
+
+      /* 4. Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* 5. Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; scroll-behavior: smooth; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      background-image: var(--halftone);
+      background-size: var(--halftone-size);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .misregister {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      color: var(--primary);
+      text-shadow: var(--misregister);
+      margin: 0;
+    }
+
+    .display-title {
+      font-size: var(--display-size);
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+    }
+
+    h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    .latin-mono {
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Stamp labels & chips */
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .stamp--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--ink-border);
+    }
+
+    .stamp--pink {
+      background: var(--secondary);
+      color: var(--on-surface);
+      border: var(--ink-border);
+    }
+
+    .stamp--positive {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+
+    .stamp--outline {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+    }
+
+    .highlight-flood {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0.08em 0.35em;
+      border-radius: var(--rounded);
+      font-weight: 700;
+    }
+
+    /* Riso Ink Blocks */
+    .ink-block {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+    }
+
+    .ink-block--blue {
+      box-shadow: var(--offset-blue);
+    }
+
+    .ink-block--yellow {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-blue);
+    }
+
+    .ink-block--sm {
+      box-shadow: var(--offset-sm);
+    }
+
+    .ink-block--recessed {
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--secondary);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .btn-blue {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--secondary);
+    }
+
+    .btn-ghost {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: 2px 2px 0 var(--outline);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--outline);
+    }
+
+    /* Header */
+    .site-header {
+      display: grid;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: 3px solid var(--outline);
+    }
+
+    .header-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .header-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 64ch;
+    }
+
+    /* Quest HUD */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .hud-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .hud-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .hud-figure {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(1.8rem, 1.5rem + 1vw, 2.35rem);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-note {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    .progress-segments {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    .progress-seg {
+      height: 12px;
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+
+    .progress-seg.done {
+      background: var(--primary);
+    }
+
+    .badge-rack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--rounded-full);
+      border: var(--ink-border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    .mini-badge.earned {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    /* Stage Quick Nav Strip */
+    .stage-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .stage-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .stage-nav-item:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .stage-nav-item.completed {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .stage-nav-num {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stage-nav-name {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+
+    .stage-nav-status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    .stage-nav-item.completed .stage-nav-status {
+      color: var(--positive);
+    }
+
+    /* Stage Sections */
+    .stage-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-xl);
+      border-top: 2px solid var(--outline);
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .stage-title-wrap {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .stage-subtitle {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    /* Tip / Pre-training Box */
+    .tip-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .tip-strip-title {
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      display: none;
+      padding: var(--space-md) var(--space-lg);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      font-weight: 600;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    .feedback-box.visible {
+      display: flex;
+    }
+
+    .feedback-box.success {
+      background: var(--positive-surface);
+      color: var(--on-surface);
+      box-shadow: 4px 4px 0 var(--positive);
+    }
+
+    .feedback-box.warn {
+      background: var(--warning-surface);
+      color: var(--on-surface);
+      box-shadow: 4px 4px 0 var(--warning);
+    }
+
+    .feedback-box.error {
+      background: var(--error-surface);
+      color: var(--on-surface);
+      box-shadow: 4px 4px 0 var(--error);
+    }
+
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    /* ============================
+       STAGE 1: Newspaper Maze
+       ============================ */
+    .stage1-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .chip-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-md);
+    }
+
+    .drag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      box-shadow: 2px 2px 0 var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: grab;
+      user-select: none;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .drag-chip:hover {
+      background: var(--surface-container-high);
+      transform: translateY(-1px);
+    }
+
+    .drag-chip.selected {
+      background: var(--primary-container);
+      box-shadow: 3px 3px 0 var(--secondary);
+    }
+
+    .drag-chip.placed {
+      opacity: 0.45;
+      border-style: dashed;
+      box-shadow: none;
+    }
+
+    /* Broadsheet Mockup */
+    .newspaper-mockup {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .drop-zone {
+      border: var(--ink-border-dashed);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      background: var(--blue-surface);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+
+    .drop-zone.correct {
+      background: var(--positive-surface);
+      border-style: solid;
+    }
+
+    .drop-zone.wrong {
+      background: var(--error-surface);
+      border-style: solid;
+    }
+
+    .zone-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .zone-hint {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    .zone-slot-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--rounded-full);
+      border: var(--ink-border);
+      background: var(--surface-container-low);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .zone-slot-badge.filled {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .paper-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: var(--space-sm);
+    }
+
+    .paper-masthead-preview {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: 1.25rem;
+      border-bottom: 2px solid var(--outline);
+      padding-bottom: 4px;
+    }
+
+    .paper-headline-preview {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: 1.15rem;
+      line-height: 1.25;
+    }
+
+    .paper-photo-box {
+      height: 76px;
+      background: var(--surface-container);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-surface-variant);
+      font-size: 0.82rem;
+      gap: var(--space-xs);
+    }
+
+    /* Part B: Section Routing */
+    .routing-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .routing-card {
+      display: grid;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+    }
+
+    .routing-card.correct { background: var(--positive-surface); }
+    .routing-card.wrong { background: var(--error-surface); }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+
+    .riso-select, .riso-input, .riso-textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+
+    .riso-select {
+      padding-right: 2.25rem;
+    }
+
+    .riso-textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    /* ============================
+       STAGE 2: 5W1H Detective
+       ============================ */
+    .case-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .case-tab {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .case-tab.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .case-tab.done {
+      box-shadow: 3px 3px 0 var(--secondary);
+    }
+
+    .w5h-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .w5h-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .w5h-tool {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 2px 2px 0 var(--outline);
+    }
+
+    .w5h-tool.active {
+      background: var(--primary-container);
+      box-shadow: 3px 3px 0 var(--primary);
+      transform: translate(-1px, -1px);
+    }
+
+    .news-lead-box {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      font-size: 1.08rem;
+      line-height: 2.15;
+    }
+
+    .lead-token {
+      display: inline;
+      padding: 3px 8px;
+      margin: 0 2px;
+      border: 2px dashed var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .lead-token:hover {
+      background: var(--blue-surface);
+    }
+
+    .lead-token.tagged {
+      border-style: solid;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+
+    .lead-token.correct {
+      background: var(--positive-surface);
+      border-color: var(--positive);
+    }
+
+    .lead-token.wrong {
+      background: var(--error-surface);
+      border-color: var(--error);
+    }
+
+    .token-tag-pill {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      margin-left: 4px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      vertical-align: middle;
+    }
+
+    .notebook-grid {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .notebook-row {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+    }
+
+    .notebook-key {
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .notebook-val {
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+
+    .notebook-val.empty {
+      color: var(--on-surface-variant);
+      font-style: italic;
+    }
+
+    /* ============================
+       STAGE 3: Fact vs Opinion
+       ============================ */
+    .fact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .statement-card {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--offset-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .statement-card.correct {
+      background: var(--positive-surface);
+      box-shadow: 4px 4px 0 var(--positive);
+    }
+
+    .statement-card.wrong {
+      background: var(--error-surface);
+      box-shadow: 4px 4px 0 var(--error);
+    }
+
+    .statement-text {
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.65;
+    }
+
+    .clue-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 4px;
+      border-radius: var(--rounded);
+      font-weight: 700;
+    }
+
+    .fo-choice-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .fo-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .fo-btn.active-fact {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .fo-btn.active-opinion {
+      background: var(--secondary);
+      color: var(--on-surface);
+    }
+
+    .clue-explain {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-sm);
+    }
+
+    /* ============================
+       STAGE 4: Fake News Checker
+       ============================ */
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .dossier-card {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-blue);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .dossier-card:nth-child(even) {
+      box-shadow: var(--offset-pink);
+    }
+
+    .dossier-card.correct { background: var(--positive-surface); }
+    .dossier-card.wrong { background: var(--error-surface); }
+
+    .dossier-meta {
+      display: grid;
+      gap: 4px;
+      padding: var(--space-sm);
+      background: var(--surface-container);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: 0.85rem;
+    }
+
+    .inspect-btns {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .inspect-btn {
+      min-height: 44px;
+      width: 100%;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      text-align: left;
+    }
+
+    .inspect-btn.revealed {
+      background: var(--surface-container-high);
+    }
+
+    .inspect-finding {
+      font-size: 0.84rem;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border-left: 3px solid var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .verdict-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* ============================
+       STAGE 5: Curator & Certificate
+       ============================ */
+    .curator-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .clipping-pool {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .clipping-card {
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      text-align: left;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .clipping-card:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--offset-sm);
+    }
+
+    .clipping-card.selected {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    /* Certificate Preview */
+    .cert-frame {
+      background: var(--surface-container-low);
+      border: 3px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-blue);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+      position: relative;
+    }
+
+    .cert-inner-border {
+      border: 2px dashed var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .cert-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: 2px solid var(--outline);
+      padding-bottom: var(--space-md);
+    }
+
+    .cert-recipient {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+      color: var(--primary);
+    }
+
+    .cert-clippings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .cert-clip-item {
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: 4px;
+    }
+
+    .cert-reflection-box {
+      padding: var(--space-md);
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+    }
+
+    .site-footer {
+      border-top: 2px solid var(--outline);
+      padding: var(--space-lg) 0 var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.88rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .hud-grid { grid-template-columns: minmax(0, 1fr); }
+      .stage-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage1-layout, .w5h-workspace, .curator-layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .stage-nav { grid-template-columns: minmax(0, 1fr); }
+      .paper-columns { grid-template-columns: minmax(0, 1fr); }
+      .ink-block, .cert-frame, .cert-inner-border { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Static Header -->
+    <header class="site-header">
+      <div class="header-meta-row">
+        <span class="stamp">圖書資訊利用教育 × 媒體素養實戰營</span>
+        <span class="stamp stamp--yellow latin-mono">5 STAGES • 500 PTS</span>
+      </div>
+      <h1 class="misregister display-title">報紙尋寶與主題剪報：媒體素養五關卡</h1>
+      <p class="header-lede">
+        歡迎來到圖書館讀報探索基地！依序完成<span class="highlight-flood">版面構造、5W1H 拆解、事實與觀點、假訊息查核</span>四大偵探任務，最後策展專屬的主題剪報並領取「媒體素養達人證書」。
+      </p>
+    </header>
+
+    <main id="app-main" style="display: grid; gap: var(--space-xl);">
+      <!-- Quest Command HUD -->
+      <section aria-label="闖關進度總覽" style="display: grid; gap: var(--space-md);">
+        <div class="hud-grid">
+          <div class="ink-block hud-card">
+            <div class="hud-label">
+              <i data-lucide="compass" aria-hidden="true" width="16" height="16"></i>
+              <span>闖關總進度</span>
+            </div>
+            <div class="hud-figure" id="hud-progress-text">0 / 5 關</div>
+            <div class="progress-segments" id="hud-progress-bars" aria-hidden="true">
+              <div class="progress-seg" id="seg-1"></div>
+              <div class="progress-seg" id="seg-2"></div>
+              <div class="progress-seg" id="seg-3"></div>
+              <div class="progress-seg" id="seg-4"></div>
+              <div class="progress-seg" id="seg-5"></div>
+            </div>
+            <div class="hud-note" id="hud-progress-note">從關卡 1 出發，或點選下方任一關卡開始探索</div>
+          </div>
+
+          <div class="ink-block ink-block--yellow hud-card">
+            <div class="hud-label">
+              <i data-lucide="award" aria-hidden="true" width="16" height="16"></i>
+              <span>偵探累積積分</span>
+            </div>
+            <div class="hud-figure" id="hud-score-text">0 / 500 分</div>
+            <div class="hud-note" id="hud-rank-text">目前稱號：見習讀報小幫手</div>
+          </div>
+
+          <div class="ink-block hud-card">
+            <div class="hud-label">
+              <i data-lucide="bookmark-check" aria-hidden="true" width="16" height="16"></i>
+              <span>達人榮譽徽章</span>
+            </div>
+            <div class="badge-rack" id="hud-badges">
+              <span class="mini-badge" id="badge-1">版面結構師</span>
+              <span class="mini-badge" id="badge-2">5W1H神探</span>
+              <span class="mini-badge" id="badge-3">事實放大鏡</span>
+              <span class="mini-badge" id="badge-4">查核守門員</span>
+              <span class="mini-badge" id="badge-5">剪報策展人</span>
+            </div>
+            <div class="hud-actions">
+              <button type="button" class="btn btn-ghost" id="btn-reset-all" onclick="handleResetAll(this)">
+                <i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i>
+                <span>重設全部進度</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Jump Navigation Strip -->
+        <nav class="stage-nav" aria-label="關卡快速導覽">
+          <button type="button" class="stage-nav-item" id="nav-stage-1" onclick="jumpToStage('stage-1')">
+            <span class="stage-nav-num">STAGE 01</span>
+            <span class="stage-nav-name">版面迷宮大解密</span>
+            <span class="stage-nav-status" id="nav-status-1">未完成</span>
+          </button>
+          <button type="button" class="stage-nav-item" id="nav-stage-2" onclick="jumpToStage('stage-2')">
+            <span class="stage-nav-num">STAGE 02</span>
+            <span class="stage-nav-name">新聞偵探 5W1H</span>
+            <span class="stage-nav-status" id="nav-status-2">未完成</span>
+          </button>
+          <button type="button" class="stage-nav-item" id="nav-stage-3" onclick="jumpToStage('stage-3')">
+            <span class="stage-nav-num">STAGE 03</span>
+            <span class="stage-nav-name">真相放大鏡</span>
+            <span class="stage-nav-status" id="nav-status-3">未完成</span>
+          </button>
+          <button type="button" class="stage-nav-item" id="nav-stage-4" onclick="jumpToStage('stage-4')">
+            <span class="stage-nav-num">STAGE 04</span>
+            <span class="stage-nav-name">假訊息查核大作戰</span>
+            <span class="stage-nav-status" id="nav-status-4">未完成</span>
+          </button>
+          <button type="button" class="stage-nav-item" id="nav-stage-5" onclick="jumpToStage('stage-5')">
+            <span class="stage-nav-num">STAGE 05</span>
+            <span class="stage-nav-name">主題剪報策展人</span>
+            <span class="stage-nav-status" id="nav-status-5">未完成</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- =========================================================
+           STAGE 1: 版面迷宮大解密
+           ========================================================= -->
+      <section id="stage-1" class="stage-section" aria-labelledby="title-stage-1">
+        <div class="stage-header">
+          <div class="stage-title-wrap">
+            <div class="header-meta-row">
+              <span class="stamp">STAGE 01 • 報紙構造與分類</span>
+              <span class="stamp stamp--outline" id="score-pill-1">0 / 100 分</span>
+            </div>
+            <h2 id="title-stage-1" class="misregister section-title">關卡 1：版面迷宮大解密</h2>
+            <p class="stage-subtitle">報紙就像圖書館的書架，有清楚的「頭版構造」與「版面分類」。先將左側的構造標籤拖曳（或點擊）放入頭版位置，再幫右側新聞找到正確的歸屬版面。</p>
+          </div>
+        </div>
+
+        <div class="tip-strip">
+          <span class="tip-strip-title">
+            <i data-lucide="lightbulb" aria-hidden="true" width="18" height="18"></i>
+            操作說明
+          </span>
+          <span>支援「滑鼠拖曳」與「點擊標籤再點目標框」兩種操作方式。放置錯了可隨時點目標框重新替換。</span>
+        </div>
+
+        <div class="stage1-layout">
+          <!-- Part A: Newspaper Anatomy -->
+          <div class="ink-block">
+            <h3 style="margin-bottom: var(--space-sm);">任務 A：頭版構造定位拼圖（50 分）</h3>
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin-bottom: var(--space-md);">
+              選擇一個構造標籤，放到下方報紙頭版的對應區塊：
+            </p>
+            <div class="chip-tray" id="s1-chip-tray" role="group" aria-label="報紙構造標籤庫">
+              <!-- Populated by JS -->
+            </div>
+
+            <div class="newspaper-mockup" aria-label="報紙頭版示意圖">
+              <div class="drop-zone" id="dz-masthead" data-zone="masthead" tabindex="0"
+                   ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'masthead')"
+                   onclick="handleZoneClick('masthead')" onkeydown="handleZoneKey(event, 'masthead')">
+                <div class="zone-header">
+                  <div class="paper-masthead-preview">晨光閱讀報｜2026年12月13日 第 1 版</div>
+                  <span class="zone-slot-badge" id="slot-masthead">點選或拖曳標籤至此</span>
+                </div>
+                <span class="zone-hint">包含報紙名稱、出刊日期、版次與總號資訊。</span>
+              </div>
+
+              <div class="drop-zone" id="dz-headline" data-zone="headline" tabindex="0"
+                   ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'headline')"
+                   onclick="handleZoneClick('headline')" onkeydown="handleZoneKey(event, 'headline')">
+                <div class="zone-header">
+                  <div class="paper-headline-preview">全國公共圖書館年借閱破億冊 社區閱讀角成新亮點</div>
+                  <span class="zone-slot-badge" id="slot-headline">點選或拖曳標籤至此</span>
+                </div>
+                <span class="zone-hint">全版字級最大、最醒目的核心標題，一眼點出今日焦點。</span>
+              </div>
+
+              <div class="paper-columns">
+                <div class="drop-zone" id="dz-lead" data-zone="lead" tabindex="0"
+                     ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'lead')"
+                     onclick="handleZoneClick('lead')" onkeydown="handleZoneKey(event, 'lead')">
+                  <div class="zone-header">
+                    <strong>開頭重點摘要</strong>
+                    <span class="zone-slot-badge" id="slot-lead">放置標籤</span>
+                  </div>
+                  <p style="font-size: 0.85rem;">教育部昨日公布年度閱讀統計，全國館藏與跨館借書服務大幅成長，帶動親子共讀風氣。</p>
+                </div>
+
+                <div class="drop-zone" id="dz-photo" data-zone="photo" tabindex="0"
+                     ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'photo')"
+                     onclick="handleZoneClick('photo')" onkeydown="handleZoneKey(event, 'photo')">
+                  <div class="zone-header">
+                    <strong>現場畫面與說明</strong>
+                    <span class="zone-slot-badge" id="slot-photo">放置標籤</span>
+                  </div>
+                  <div class="paper-photo-box">
+                    <i data-lucide="image" aria-hidden="true" width="18" height="18"></i>
+                    <span>圖說：圖書館志工引導學童使用書插取書</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="drop-zone" id="dz-index" data-zone="index" tabindex="0"
+                   ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'index')"
+                   onclick="handleZoneClick('index')" onkeydown="handleZoneKey(event, 'index')">
+                <div class="zone-header">
+                  <strong>今日版面導覽：2版 教育文化｜5版 財經｜8版 體育｜12版 副刊</strong>
+                  <span class="zone-slot-badge" id="slot-index">點選或拖曳標籤至此</span>
+                </div>
+                <span class="zone-hint">幫助讀者快速翻閱並定位各類主題版面的指引欄。</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Part B: Section Classification -->
+          <div class="ink-block ink-block--yellow">
+            <h3 style="margin-bottom: var(--space-sm);">任務 B：新聞版面分類站（50 分）</h3>
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin-bottom: var(--space-md);">
+              請根據新聞內容，選擇最合適的報紙版面分類：
+            </p>
+            <div class="routing-list" id="s1-routing-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" class="btn btn-primary" onclick="checkStage1()">
+            <i data-lucide="check-circle-2" aria-hidden="true" width="18" height="18"></i>
+            <span>檢查關卡 1 答案</span>
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="resetStage1()">
+            <i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i>
+            <span>清除重填</span>
+          </button>
+        </div>
+        <div id="stage-1-feedback" class="feedback-box" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- =========================================================
+           STAGE 2: 新聞偵探 5W1H
+           ========================================================= -->
+      <section id="stage-2" class="stage-section" aria-labelledby="title-stage-2">
+        <div class="stage-header">
+          <div class="stage-title-wrap">
+            <div class="header-meta-row">
+              <span class="stamp">STAGE 02 • 新聞導言結構拆解</span>
+              <span class="stamp stamp--outline" id="score-pill-2">0 / 100 分</span>
+            </div>
+            <h2 id="title-stage-2" class="misregister section-title">關卡 2：新聞偵探 5W1H</h2>
+            <p class="stage-subtitle">好的新聞導言會在開頭交代六大核心要素（Who、What、When、Where、Why、How）。先點選一個偵探標籤，再點擊新聞句段來標記！</p>
+          </div>
+        </div>
+
+        <div class="case-switcher" role="tablist" aria-label="選擇 5W1H 新聞案件">
+          <button type="button" class="case-tab active" id="s2-tab-0" onclick="switchStage2Case(0)">
+            <span>案件一：校園書香日活動</span>
+          </button>
+          <button type="button" class="case-tab" id="s2-tab-1" onclick="switchStage2Case(1)">
+            <span>案件二：行動圖書車巡迴</span>
+          </button>
+        </div>
+
+        <div class="w5h-workspace">
+          <div class="ink-block">
+            <h3 id="s2-case-title" style="margin-bottom: var(--space-sm);">案件一：校園書香日活動</h3>
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin-bottom: var(--space-sm);">
+              步驟 1：點選下方要標記的 5W1H 標籤（目前選中：<strong id="s2-active-tool-label">Who（誰）</strong>）
+            </p>
+            <div class="w5h-palette" id="s2-palette" role="group" aria-label="5W1H 標籤工具">
+              <!-- Populated by JS -->
+            </div>
+
+            <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin-bottom: var(--space-sm);">
+              步驟 2：點擊新聞導言中畫有虛線底框的片段，即可貼上或更換標籤：
+            </p>
+            <div class="news-lead-box" id="s2-lead-box">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="ink-block ink-block--blue">
+            <h3 style="margin-bottom: var(--space-sm);">偵探筆記本（即時拆解結果）</h3>
+            <p style="font-size: 0.88rem; color: var(--on-surface-variant); margin-bottom: var(--space-md);">
+              核對六個要素是否都已找到對應的新聞線索：
+            </p>
+            <div class="notebook-grid" id="s2-notebook">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" class="btn btn-primary" onclick="checkStage2Case()">
+            <i data-lucide="search-check" aria-hidden="true" width="18" height="18"></i>
+            <span>驗證本案 5W1H 拆解</span>
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="clearStage2Case()">
+            <i data-lucide="eraser" aria-hidden="true" width="16" height="16"></i>
+            <span>清空本案標記</span>
+          </button>
+        </div>
+        <div id="stage-2-feedback" class="feedback-box" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- =========================================================
+           STAGE 3: 真相放大鏡 (Fact vs Opinion)
+           ========================================================= -->
+      <section id="stage-3" class="stage-section" aria-labelledby="title-stage-3">
+        <div class="stage-header">
+          <div class="stage-title-wrap">
+            <div class="header-meta-row">
+              <span class="stamp">STAGE 03 • 客觀事實與主觀觀點</span>
+              <span class="stamp stamp--outline" id="score-pill-3">0 / 100 分</span>
+            </div>
+            <h2 id="title-stage-3" class="misregister section-title">關卡 3：真相放大鏡</h2>
+            <p class="stage-subtitle">新聞報導常混雜「可驗證的事實」與「個人評價的觀點」。請判斷以下 6 則語句屬於哪一類，必要時可使用放大鏡觀察線索關鍵詞！</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-toggle-magnifier" onclick="toggleMagnifier()">
+            <i data-lucide="zoom-in" aria-hidden="true" width="18" height="18"></i>
+            <span>開啟放大鏡找線索</span>
+          </button>
+        </div>
+
+        <div class="tip-strip">
+          <span class="tip-strip-title">
+            <i data-lucide="scale" aria-hidden="true" width="18" height="18"></i>
+            辨識口訣
+          </span>
+          <span><strong>FACT 客觀事實</strong>：有明確數據、時間地點、官方紀錄且可查證。<strong>OPINION 主觀觀點</strong>：包含個人好惡、價值判斷（如「最好」、「太嚴格」、「應該」、「一定」）。</span>
+        </div>
+
+        <div class="fact-grid" id="s3-statement-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" class="btn btn-primary" onclick="checkStage3()">
+            <i data-lucide="check-circle-2" aria-hidden="true" width="18" height="18"></i>
+            <span>檢查 6 題判斷結果</span>
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="resetStage3()">
+            <i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i>
+            <span>重新作答</span>
+          </button>
+        </div>
+        <div id="stage-3-feedback" class="feedback-box" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- =========================================================
+           STAGE 4: 假訊息查核大作戰
+           ========================================================= -->
+      <section id="stage-4" class="stage-section" aria-labelledby="title-stage-4">
+        <div class="stage-header">
+          <div class="stage-title-wrap">
+            <div class="header-meta-row">
+              <span class="stamp">STAGE 04 • 查核作者、日期與權威來源</span>
+              <span class="stamp stamp--outline" id="score-pill-4">0 / 100 分</span>
+            </div>
+            <h2 id="title-stage-4" class="misregister section-title">關卡 4：假訊息查核大作戰</h2>
+            <p class="stage-subtitle">收到驚人的網路轉傳消息時，別急著相信！請依序點擊每份情報卡的三個「查核放大鏡」（作者來源、發布日期、權威資料），再做出最終判定。</p>
+          </div>
+        </div>
+
+        <div class="dossier-grid" id="s4-dossier-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" class="btn btn-primary" onclick="checkStage4()">
+            <i data-lucide="shield-check" aria-hidden="true" width="18" height="18"></i>
+            <span>提交查核判定報告</span>
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="resetStage4()">
+            <i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i>
+            <span>重設查核判定</span>
+          </button>
+        </div>
+        <div id="stage-4-feedback" class="feedback-box" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- =========================================================
+           STAGE 5: 主題剪報策展人 & 達人證書
+           ========================================================= -->
+      <section id="stage-5" class="stage-section" aria-labelledby="title-stage-5">
+        <div class="stage-header">
+          <div class="stage-title-wrap">
+            <div class="header-meta-row">
+              <span class="stamp stamp--pink">STAGE 05 • 最終策展與達人認證</span>
+              <span class="stamp stamp--outline" id="score-pill-5">0 / 100 分</span>
+            </div>
+            <h2 id="title-stage-5" class="misregister section-title">關卡 5：主題剪報策展人</h2>
+            <p class="stage-subtitle">挑選 2 至 3 則你感興趣的新聞剪報組成主題專輯，寫下你的讀報心得與媒體觀察，即可生成專屬剪報展板與「媒體素養達人證書」！</p>
+          </div>
+        </div>
+
+        <div class="curator-layout">
+          <!-- Left: Clipping Selection -->
+          <div class="ink-block">
+            <h3 style="margin-bottom: var(--space-xs);">步驟 1：挑選主題剪報（已選 <span id="s5-selected-count">0</span> / 3 則，至少選 2 則）</h3>
+            <p style="font-size: 0.88rem; color: var(--on-surface-variant); margin-bottom: var(--space-md);">
+              點擊下方新聞卡片，將剪報收入你的策展展板：
+            </p>
+            <div class="clipping-pool" id="s5-clipping-pool">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Curator Form -->
+          <div class="ink-block ink-block--yellow" style="display: grid; gap: var(--space-md);">
+            <h3>步驟 2：填寫策展資料與閱讀心得</h3>
+
+            <div>
+              <label class="field-label" for="s5-curator-name">策展人姓名或暱稱（將印於達人證書上）</label>
+              <input type="text" id="s5-curator-name" class="riso-input" maxlength="24"
+                     placeholder="例如：陳小閱" oninput="updateCuratorInput('name', this.value)">
+            </div>
+
+            <div>
+              <label class="field-label" for="s5-theme-select">剪報策展主題</label>
+              <select id="s5-theme-select" class="riso-select" onchange="updateCuratorInput('theme', this.value)">
+                <option value="閱讀素養與圖書館創新">閱讀素養與圖書館創新</option>
+                <option value="數位時代的媒體識讀力">數位時代的媒體識讀力</option>
+                <option value="永續生活與社區文化探索">永續生活與社區文化探索</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="s5-album-title">剪報專輯名稱</label>
+              <input type="text" id="s5-album-title" class="riso-input" maxlength="40"
+                     placeholder="為你的剪報集取一個響亮標題" oninput="updateCuratorInput('albumTitle', this.value)">
+            </div>
+
+            <div>
+              <label class="field-label" for="s5-reflection">閱讀心得與查核觀察（至少 15 字，目前 <span id="s5-char-count">0</span> 字）</label>
+              <textarea id="s5-reflection" class="riso-textarea" maxlength="260"
+                        placeholder="寫下你從選讀新聞中歸納出的 5W1H 重點、值得注意的客觀數據，或閱讀後的想法……"
+                        oninput="updateCuratorInput('reflection', this.value)"></textarea>
+            </div>
+
+            <button type="button" class="btn btn-primary" onclick="generateCertificate()">
+              <i data-lucide="sparkles" aria-hidden="true" width="18" height="18"></i>
+              <span>生成主題剪報與達人證書</span>
+            </button>
+            <div id="stage-5-feedback" class="feedback-box" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Certificate & Exhibition Showcase -->
+        <div class="cert-frame" id="s5-cert-showcase">
+          <div class="cert-inner-border">
+            <div class="cert-header">
+              <div>
+                <span class="stamp stamp--yellow latin-mono">OFFICIAL CERTIFICATE • 2026</span>
+                <h3 style="font-size: 1.55rem; margin-top: var(--space-xs);">媒體素養與資訊探索達人證書</h3>
+                <p style="font-size: 0.9rem; color: var(--on-surface-variant);">主題剪報策展成果暨五關卡認證紀錄</p>
+              </div>
+              <div style="text-align: right;">
+                <div class="latin-mono" style="font-size: 0.78rem; color: var(--on-surface-variant);">TOTAL SCORE</div>
+                <div style="font-family: var(--font-headline); font-weight: 900; font-size: 1.75rem; color: var(--tertiary);" id="cert-score-display">0 / 500 分</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); align-items: baseline;">
+              <div>
+                <span style="font-size: 0.88rem; color: var(--on-surface-variant);">特此認證策展人</span>
+                <div class="cert-recipient" id="cert-name-display">尚未填寫姓名</div>
+              </div>
+              <div style="font-size: 0.9rem; font-weight: 700;">
+                專輯：<span id="cert-album-display">閱讀素養與圖書館創新</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="field-label">已選錄主題剪報（<span id="cert-clip-count">0</span> 則）</div>
+              <div class="cert-clippings-grid" id="cert-clippings-preview">
+                <div class="ink-block--recessed" style="grid-column: 1 / -1;">
+                  尚未生成剪報展板。請在上方挑選 2 至 3 則新聞並填寫心得後點擊「生成主題剪報與達人證書」。
+                </div>
+              </div>
+            </div>
+
+            <div class="cert-reflection-box">
+              <div class="field-label">策展人閱讀心得與媒體觀察</div>
+              <p id="cert-reflection-display" style="font-size: 0.96rem;">完成心得撰寫後，你的閱讀筆記將呈現於此處並一同收錄至證書中。</p>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); border-top: 1px solid var(--outline-variant); padding-top: var(--space-md);">
+              <div class="badge-rack" id="cert-stamps-row">
+                <!-- Mirrors 5 badges -->
+              </div>
+              <div style="font-family: var(--font-label); font-size: 0.82rem; color: var(--on-surface-variant);" id="cert-date-display">
+                認證日期：2026年12月13日
+              </div>
+            </div>
+
+            <div class="stage-actions">
+              <button type="button" class="btn btn-blue" id="btn-download-png" onclick="downloadCertificatePng()" disabled>
+                <i data-lucide="download" aria-hidden="true" width="18" height="18"></i>
+                <span>下載達人證書圖檔 (.png)</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-download-txt" onclick="downloadClippingTxt()" disabled>
+                <i data-lucide="file-text" aria-hidden="true" width="18" height="18"></i>
+                <span>匯出剪報與心得筆記 (.txt)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div><strong>學習設計說明</strong>：本互動學習網站參考教育部圖書資訊利用教育課程綱要（圖書館利用、閱讀素養與資訊素養核心目標）設計，結合實體讀報構造、新聞 5W1H、客觀與主觀辨識、假訊息查核與主題剪報策展，適合圖書館讀者服務推廣與一般民眾自主練習。</div>
+      <div>所有遊戲進度與剪報心得皆會自動暫存於學習工作區，可隨時接續挑戰或匯出達人證書。</div>
+    </footer>
+  </div>
+
+  <!-- Hidden high-res canvas for certificate export -->
+  <canvas id="cert-export-canvas" width="1280" height="860" style="display: none;" aria-hidden="true"></canvas>
+
+  <api-shim></api-shim>
+  <script>
+    /* ============================================================
+       Static Curriculum & Game Data (backtick literals only)
+       ============================================================ */
+    const STAGE1_CHIPS = [
+      { id: `masthead`, label: `報頭 (Masthead)` },
+      { id: `headline`, label: `頭條標題 (Headline)` },
+      { id: `lead`, label: `新聞導言 (Lead)` },
+      { id: `photo`, label: `新聞照片與圖說` },
+      { id: `index`, label: `版面索引欄` }
+    ];
+
+    const STAGE1_ROUTING = [
+      {
+        id: `r1`,
+        title: `國圖推動「社區閱讀角」，偏鄉學童每週借閱冊數提升三成`,
+        snippet: `教育部與各縣市公共圖書館合作設置主題書箱，讓閱讀資源深入鄰里。`,
+        answer: `文教版`,
+        explain: `圖書館推廣、學校課程與閱讀政策屬於「文教／生活版」。`
+      },
+      {
+        id: `r2`,
+        title: `中華隊九局下逆轉致勝 投手群聯手飆出 12 次三振`,
+        snippet: `國際邀請賽昨晚登場，關鍵安打點燃全場球迷歡呼。`,
+        answer: `體育版`,
+        explain: `賽事戰報、選手表現與運動紀錄屬於「體育版」。`
+      },
+      {
+        id: `r3`,
+        title: `立體書奇幻特展週六免費入場 週末故事劇場同步登場`,
+        snippet: `文化中心邀請國內紙藝設計師展出三十件經典立體書創作。`,
+        answer: `藝文版`,
+        explain: `展覽、戲劇、書評與文化活動資訊屬於「藝文／副刊版」。`
+      },
+      {
+        id: `r4`,
+        title: `央行宣布利率維持不變 學者解析明年家庭消費與物價趨勢`,
+        snippet: `市場關注通膨變化與民生購買力，專家建議留意儲蓄配置。`,
+        answer: `財經版`,
+        explain: `利率政策、物價趨勢與金融市場動態屬於「財經版」。`
+      }
+    ];
+
+    const STAGE1_SECTIONS = [`文教版`, `體育版`, `藝文版`, `財經版`];
+
+    const W5H_TOOLS = [
+      { key: `Who`, label: `Who（誰）` },
+      { key: `What`, label: `What（做了什麼）` },
+      { key: `When`, label: `When（何時）` },
+      { key: `Where`, label: `Where（何地）` },
+      { key: `Why`, label: `Why（為何）` },
+      { key: `How`, label: `How（如何進行）` }
+    ];
+
+    const STAGE2_CASES = [
+      {
+        title: `案件一：校園書香日活動`,
+        segments: [
+          { id: `t1`, text: `萬興國小閱讀志工團隊`, answer: `Who` },
+          { id: `plain1`, text: `於`, answer: null },
+          { id: `t2`, text: `本週三上午九時`, answer: `When` },
+          { id: `plain2`, text: `在`, answer: null },
+          { id: `t3`, text: `學校二樓圖書室`, answer: `Where` },
+          { id: `plain3`, text: `，`, answer: null },
+          { id: `t4`, text: `舉辦「圖書館小當家」讀報體驗活動`, answer: `What` },
+          { id: `plain4`, text: `，`, answer: null },
+          { id: `t5`, text: `為培養低年級學童愛惜圖書與遵守閱覽禮儀的習慣`, answer: `Why` },
+          { id: `plain5`, text: `，現場`, answer: null },
+          { id: `t6`, text: `透過書插小精靈手作與分組闖關引導學生實際演練借還書流程`, answer: `How` },
+          { id: `plain6`, text: `。`, answer: null }
+        ]
+      },
+      {
+        title: `案件二：行動圖書車巡迴`,
+        segments: [
+          { id: `t1`, text: `市立公共圖書館館員與故事媽媽`, answer: `Who` },
+          { id: `plain1`, text: `預計自`, answer: null },
+          { id: `t2`, text: `明年一月第一個週末起`, answer: `When` },
+          { id: `plain2`, text: `，前往`, answer: null },
+          { id: `t3`, text: `山區四座社區活動中心`, answer: `Where` },
+          { id: `plain3`, text: `，`, answer: null },
+          { id: `t4`, text: `展開為期三個月的行動圖書車巡迴借閱服務`, answer: `What` },
+          { id: `plain4`, text: `，`, answer: null },
+          { id: `t5`, text: `希望縮短城鄉閱讀資源落差並提供長者大字體報刊`, answer: `Why` },
+          { id: `plain5`, text: `，並`, answer: null },
+          { id: `t6`, text: `結合平板電子書試讀與現場辦證送好書機制推廣閱讀`, answer: `How` },
+          { id: `plain6`, text: `。`, answer: null }
+        ]
+      }
+    ];
+
+    const STAGE3_STATEMENTS = [
+      {
+        id: `s3_1`,
+        parts: [`根據教育部公開統計，全國公共圖書館去年總借閱冊數`, `突破 9,800 萬冊`, `。`],
+        clueIdx: 1,
+        answer: `Fact`,
+        explain: `有明確資料來源與可驗證統計數字，屬於客觀事實。`
+      },
+      {
+        id: `s3_2`,
+        parts: [`紙本書的翻頁手感`, `永遠比電子書更溫暖、更有閱讀靈魂`, `。`],
+        clueIdx: 1,
+        answer: `Opinion`,
+        explain: `「更溫暖、更有靈魂」屬於個人主觀感受與偏好，無法用數據測量。`
+      },
+      {
+        id: `s3_3`,
+        parts: [`本館三樓報刊閱覽區`, `每週一上午九時至十二時`, `進行館藏整理與清潔，暫停開放。`],
+        clueIdx: 1,
+        answer: `Fact`,
+        explain: `具體公告的開放時段與營運安排，可向館方查證，屬於客觀事實。`
+      },
+      {
+        id: `s3_4`,
+        parts: [`圖書館禁止攜帶飲料入內的規定`, `太過嚴格，應該全面開放`, `喝咖啡閱讀。`],
+        clueIdx: 1,
+        answer: `Opinion`,
+        explain: `「太過嚴格」、「應該」為個人立場與制度建議，屬於主觀觀點。`
+      },
+      {
+        id: `s3_5`,
+        parts: [`上週六舉辦的親子剪報工作坊共吸引 `, `120 位民眾報名`, `，現場座位全數額滿。`],
+        clueIdx: 1,
+        answer: `Fact`,
+        explain: `活動參與人數與滿座紀錄為可核對的實際發生事件，屬於客觀事實。`
+      },
+      {
+        id: `s3_6`,
+        parts: [`如果不從小養成讀報習慣，未來年輕世代的深度思考力`, `一定會大幅退化`, `。`],
+        clueIdx: 1,
+        answer: `Opinion`,
+        explain: `「一定會大幅退化」是對未來的推測與價值判斷，並非已證實的事實。`
+      }
+    ];
+
+    const STAGE4_DOSSIERS = [
+      {
+        id: `d1`,
+        headline: `驚爆！全國公共圖書館下月起全面取消免費借書，改收年費 1,200 元！`,
+        preview: `快轉傳給家裡常去借書的親友！據傳因為經費不足，所有市立與鄉鎮圖書館將同步開始收費，沒繳年費不能進館……`,
+        sourceDisplay: `網傳熱心小編（tw-fast-news.example.com）`,
+        dateDisplay: `2026年12月01日 轉傳貼文`,
+        checks: {
+          author: `無具名記者與編輯部聯絡方式，網域為未經驗證的內容農場形式。`,
+          date: `貼文雖標記近期日期，卻未附上任何公文編號或公告連結。`,
+          authority: `經查詢國家圖書館與教育部正式公告，公共圖書館維持免費借閱與辦證服務，並無收費計畫。`
+        },
+        answer: `Fake`,
+        explain: `無權威來源、煽動恐慌（「驚爆！快轉傳！」）且與官方公告完全相反，屬「假訊息」。`
+      },
+      {
+        id: `d2`,
+        headline: `搶救老樹！市區文化公園百年榕樹本週即將砍除，請大家明天前往抗議`,
+        preview: `剛收到朋友傳來的照片，文化公園的老榕樹旁拉起黃色封鎖線，聽說要全部砍掉改建停車場，請大家趕快到場聲援！`,
+        sourceDisplay: `匿名地方群組轉發訊息`,
+        dateDisplay: `截圖原始時間：2019年04月12日（2026年12月再次流傳）`,
+        checks: {
+          author: `轉發者未說明消息原始作者，也未向公園管理處求證現況。`,
+          date: `比對舊報新聞存檔，該張封鎖線照片拍攝於 2019 年，當時僅為修剪病枝作業。`,
+          authority: `市政府文化局表示該株老榕樹已於 2020 年完成原地保護與無障礙步道整建，目前生長良好。`
+        },
+        answer: `Outdated`,
+        explain: `拿 2019 年舊新聞照片當作「本週發生」來動員，屬於「舊聞新炒／脈絡錯置誤導」。`
+      },
+      {
+        id: `d3`,
+        headline: `臺灣閱讀節週末登場 百場主題書展與走讀邀民眾逛圖書館`,
+        preview: `為推廣全民閱讀與資訊利用能力，國家圖書館攜手各縣市公共圖書館於 12 月推出跨館集章、讀報工作坊與在地走讀活動。`,
+        sourceDisplay: `文教線記者 林怡君／文化日報專題報導`,
+        dateDisplay: `2026年12月05日 刊登於文教版`,
+        checks: {
+          author: `具名記者採訪撰寫，並清楚註明受訪單位與新聞發稿日期。`,
+          date: `發布日期與圖書館月系列活動檔期吻合，內文時間資訊明確。`,
+          authority: `與國家圖書館官網活動行事曆及各縣市文化局新聞稿內容一致，資訊可信。`
+        },
+        answer: `Verified`,
+        explain: `具名記者採訪、時間脈絡一致且與官方行事曆相符，屬於「可信資訊」。`
+      }
+    ];
+
+    const STAGE4_VERDICTS = [
+      { value: `Verified`, label: `可信資訊（經查證屬實）` },
+      { value: `Outdated`, label: `舊聞誤導（時間脈絡錯置）` },
+      { value: `Fake`, label: `假訊息（來源可疑且與事實不符）` }
+    ];
+
+    const STAGE5_CLIPPINGS = [
+      {
+        id: `c1`,
+        section: `文教版`,
+        date: `2026/12/02`,
+        title: `學校圖書館導入「書插小精靈」 低年級學會自己歸位好書`,
+        summary: `透過可愛書插標記取書位置，學童不僅提升借閱秩序，更願意主動分享閱讀筆記。`
+      },
+      {
+        id: `c2`,
+        section: `生活版`,
+        date: `2026/12/05`,
+        title: `公共圖書館推「綠建築閱讀角」 結合太陽能採光與二手書交換`,
+        summary: `館舍引進自然光並設立漂書架，一年減少超過三千本閒置書籍浪費。`
+      },
+      {
+        id: `c3`,
+        section: `科技版`,
+        date: `2026/12/08`,
+        title: `AI 合成假圖怎麼辨識？查核中心傳授「來源、光影、時間」三步驟`,
+        summary: `面對社群流傳的震撼圖片，先反向查證出處與官方紀錄，就能避免誤信謠言。`
+      },
+      {
+        id: `c4`,
+        section: `藝文版`,
+        date: `2026/12/09`,
+        title: `從報紙副刊看見台灣文學 百年剪報數位典藏免費開放查詢`,
+        summary: `國家圖書館整理多份早期報刊副刊資料，讓民眾線上探索世代閱讀記憶。`
+      },
+      {
+        id: `c5`,
+        section: `專題版`,
+        date: `2026/12/11`,
+        title: `銀髮族也愛讀報討論 社區讀書會每週共讀地方新聞`,
+        summary: `長輩透過整理在地新聞剪報，交流健康與市政新知，成為社區最溫暖的日常。`
+      },
+      {
+        id: `c6`,
+        section: `教育版`,
+        date: `2026/12/12`,
+        title: `把新聞變教材！國小教師帶學生拆解 5W1H 寫出第一篇社區報導`,
+        summary: `學生實地採訪圖書館阿姨與志工，練習區分客觀數據與個人訪問心得。`
+      }
+    ];
+
+    /* ============================================================
+       Application State (Persisted via notebookAppApi)
+       ============================================================ */
+    function createDefaultState() {
+      return {
+        stage1: {
+          zones: { masthead: ``, headline: ``, lead: ``, photo: ``, index: `` },
+          routing: { r1: ``, r2: ``, r3: ``, r4: `` },
+          score: 0,
+          completed: false,
+          checked: false
+        },
+        stage2: {
+          activeCase: 0,
+          activeTool: `Who`,
+          tags: [
+            { t1: ``, t2: ``, t3: ``, t4: ``, t5: ``, t6: `` },
+            { t1: ``, t2: ``, t3: ``, t4: ``, t5: ``, t6: `` }
+          ],
+          caseDone: [false, false],
+          caseScores: [0, 0],
+          score: 0,
+          completed: false
+        },
+        stage3: {
+          answers: { s3_1: ``, s3_2: ``, s3_3: ``, s3_4: ``, s3_5: ``, s3_6: `` },
+          magnifierOn: false,
+          checked: false,
+          score: 0,
+          completed: false
+        },
+        stage4: {
+          inspected: {
+            d1: { author: false, date: false, authority: false },
+            d2: { author: false, date: false, authority: false },
+            d3: { author: false, date: false, authority: false }
+          },
+          verdicts: { d1: ``, d2: ``, d3: `` },
+          checked: false,
+          score: 0,
+          completed: false
+        },
+        stage5: {
+          selectedClippings: [],
+          name: ``,
+          theme: `閱讀素養與圖書館創新`,
+          albumTitle: `我的圖書館讀報筆記集`,
+          reflection: ``,
+          generated: false,
+          score: 0,
+          completed: false
+        }
+      };
+    }
+
+    let appState = createDefaultState();
+    let selectedS1Chip = null;
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Ignore persistence errors silently in standalone mode
+      }
+    }
+
+    function mergeSavedState(saved) {
+      const def = createDefaultState();
+      if (!saved || typeof saved !== `object`) return def;
+      return {
+        stage1: {
+          zones: Object.assign({}, def.stage1.zones, saved.stage1 && saved.stage1.zones ? saved.stage1.zones : {}),
+          routing: Object.assign({}, def.stage1.routing, saved.stage1 && saved.stage1.routing ? saved.stage1.routing : {}),
+          score: saved.stage1 && typeof saved.stage1.score === `number` ? saved.stage1.score : 0,
+          completed: Boolean(saved.stage1 && saved.stage1.completed),
+          checked: Boolean(saved.stage1 && saved.stage1.checked)
+        },
+        stage2: {
+          activeCase: saved.stage2 && typeof saved.stage2.activeCase === `number` ? saved.stage2.activeCase : 0,
+          activeTool: saved.stage2 && saved.stage2.activeTool ? saved.stage2.activeTool : `Who`,
+          tags: [
+            Object.assign({}, def.stage2.tags[0], saved.stage2 && Array.isArray(saved.stage2.tags) && saved.stage2.tags[0] ? saved.stage2.tags[0] : {}),
+            Object.assign({}, def.stage2.tags[1], saved.stage2 && Array.isArray(saved.stage2.tags) && saved.stage2.tags[1] ? saved.stage2.tags[1] : {})
+          ],
+          caseDone: saved.stage2 && Array.isArray(saved.stage2.caseDone) ? saved.stage2.caseDone.slice(0, 2) : [false, false],
+          caseScores: saved.stage2 && Array.isArray(saved.stage2.caseScores) ? saved.stage2.caseScores.slice(0, 2) : [0, 0],
+          score: saved.stage2 && typeof saved.stage2.score === `number` ? saved.stage2.score : 0,
+          completed: Boolean(saved.stage2 && saved.stage2.completed)
+        },
+        stage3: {
+          answers: Object.assign({}, def.stage3.answers, saved.stage3 && saved.stage3.answers ? saved.stage3.answers : {}),
+          magnifierOn: Boolean(saved.stage3 && saved.stage3.magnifierOn),
+          checked: Boolean(saved.stage3 && saved.stage3.checked),
+          score: saved.stage3 && typeof saved.stage3.score === `number` ? saved.stage3.score : 0,
+          completed: Boolean(saved.stage3 && saved.stage3.completed)
+        },
+        stage4: {
+          inspected: {
+            d1: Object.assign({}, def.stage4.inspected.d1, saved.stage4 && saved.stage4.inspected && saved.stage4.inspected.d1 ? saved.stage4.inspected.d1 : {}),
+            d2: Object.assign({}, def.stage4.inspected.d2, saved.stage4 && saved.stage4.inspected && saved.stage4.inspected.d2 ? saved.stage4.inspected.d2 : {}),
+            d3: Object.assign({}, def.stage4.inspected.d3, saved.stage4 && saved.stage4.inspected && saved.stage4.inspected.d3 ? saved.stage4.inspected.d3 : {})
+          },
+          verdicts: Object.assign({}, def.stage4.verdicts, saved.stage4 && saved.stage4.verdicts ? saved.stage4.verdicts : {}),
+          checked: Boolean(saved.stage4 && saved.stage4.checked),
+          score: saved.stage4 && typeof saved.stage4.score === `number` ? saved.stage4.score : 0,
+          completed: Boolean(saved.stage4 && saved.stage4.completed)
+        },
+        stage5: {
+          selectedClippings: saved.stage5 && Array.isArray(saved.stage5.selectedClippings) ? saved.stage5.selectedClippings : [],
+          name: saved.stage5 && typeof saved.stage5.name === `string` ? saved.stage5.name : ``,
+          theme: saved.stage5 && typeof saved.stage5.theme === `string` ? saved.stage5.theme : def.stage5.theme,
+          albumTitle: saved.stage5 && typeof saved.stage5.albumTitle === `string` ? saved.stage5.albumTitle : def.stage5.albumTitle,
+          reflection: saved.stage5 && typeof saved.stage5.reflection === `string` ? saved.stage5.reflection : ``,
+          generated: Boolean(saved.stage5 && saved.stage5.generated),
+          score: saved.stage5 && typeof saved.stage5.score === `number` ? saved.stage5.score : 0,
+          completed: Boolean(saved.stage5 && saved.stage5.completed)
+        }
+      };
+    }
+
+    /* ============================================================
+       HUD & Navigation Updates
+       ============================================================ */
+    function jumpToStage(stageId) {
+      const target = document.getElementById(stageId);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function updateHud() {
+      const stages = [
+        appState.stage1,
+        appState.stage2,
+        appState.stage3,
+        appState.stage4,
+        appState.stage5
+      ];
+      const completedCount = stages.filter(s => s.completed).length;
+      const totalScore = stages.reduce((sum, s) => sum + (s.score || 0), 0);
+
+      const progText = document.getElementById(`hud-progress-text`);
+      if (progText) progText.textContent = `${completedCount} / 5 關`;
+
+      const scoreText = document.getElementById(`hud-score-text`);
+      if (scoreText) scoreText.textContent = `${totalScore} / 500 分`;
+
+      let rank = `見習讀報小幫手`;
+      if (completedCount === 5 && totalScore >= 460) rank = `媒體素養滿分達人`;
+      else if (completedCount >= 4) rank = `資深資訊查核員`;
+      else if (completedCount >= 2) rank = `敏銳新聞小偵探`;
+      else if (completedCount >= 1) rank = `版面觀察實習生`;
+
+      const rankText = document.getElementById(`hud-rank-text`);
+      if (rankText) rankText.textContent = `目前稱號：${rank}`;
+
+      const progNote = document.getElementById(`hud-progress-note`);
+      if (progNote) {
+        progNote.textContent = completedCount === 5
+          ? `太棒了！五個關卡全部通關，快到關卡 5 下載你的達人證書！`
+          : `已完成 ${completedCount} 關，還差 ${5 - completedCount} 關即可獲得全套徽章！`;
+      }
+
+      stages.forEach((st, idx) => {
+        const num = idx + 1;
+        const seg = document.getElementById(`seg-${num}`);
+        if (seg) seg.classList.toggle(`done`, st.completed);
+
+        const badge = document.getElementById(`badge-${num}`);
+        if (badge) badge.classList.toggle(`earned`, st.completed);
+
+        const navItem = document.getElementById(`nav-stage-${num}`);
+        if (navItem) navItem.classList.toggle(`completed`, st.completed);
+
+        const navStatus = document.getElementById(`nav-status-${num}`);
+        if (navStatus) {
+          navStatus.textContent = st.completed ? `已通關（${st.score} 分）` : (st.score > 0 ? `進行中（${st.score} 分）` : `未完成`);
+        }
+
+        const pill = document.getElementById(`score-pill-${num}`);
+        if (pill) {
+          pill.textContent = `${st.score} / 100 分`;
+          pill.classList.toggle(`stamp--positive`, st.completed);
+          pill.classList.toggle(`stamp--outline`, !st.completed);
+        }
+      });
+
+      const certScore = document.getElementById(`cert-score-display`);
+      if (certScore) certScore.textContent = `${totalScore} / 500 分`;
+    }
+
+    function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `再點一次確認重設`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `重設全部進度`;
+
+      appState = createDefaultState();
+      selectedS1Chip = null;
+      persistState();
+      renderAll();
+    }
+
+    function showFeedback(stageNum, type, htmlMsg) {
+      const box = document.getElementById(`stage-${stageNum}-feedback`);
+      if (!box) return;
+      box.className = `feedback-box visible ${type}`;
+      const iconName = type === `success` ? `check-circle-2` : (type === `warn` ? `alert-triangle` : `x-circle`);
+      box.innerHTML = `<i data-lucide="${iconName}" aria-hidden="true" width="20" height="20" style="flex-shrink: 0; margin-top: 2px;"></i><div>${htmlMsg}</div>`;
+      refreshIcons();
+    }
+
+    function hideFeedback(stageNum) {
+      const box = document.getElementById(`stage-${stageNum}-feedback`);
+      if (!box) return;
+      box.className = `feedback-box`;
+      box.innerHTML = ``;
+    }
+
+    /* ============================================================
+       STAGE 1: 版面迷宮大解密
+       ============================================================ */
+    function renderStage1() {
+      const tray = document.getElementById(`s1-chip-tray`);
+      if (tray) {
+        const placedValues = Object.values(appState.stage1.zones);
+        tray.innerHTML = STAGE1_CHIPS.map(chip => {
+          const isPlaced = placedValues.includes(chip.id);
+          const isSelected = selectedS1Chip === chip.id;
+          return `<button type="button" class="drag-chip ${isPlaced ? `placed` : ``} ${isSelected ? `selected` : ``}"
+                          draggable="true"
+                          ondragstart="handleDragStart(event, '${chip.id}')"
+                          onclick="handleChipClick('${chip.id}')">
+                    <i data-lucide="grip-vertical" aria-hidden="true" width="15" height="15"></i>
+                    <span>${chip.label}</span>
+                  </button>`;
+        }).join(``);
+      }
+
+      STAGE1_CHIPS.forEach(zoneObj => {
+        const zKey = zoneObj.id;
+        const placedId = appState.stage1.zones[zKey];
+        const slot = document.getElementById(`slot-${zKey}`);
+        const dz = document.getElementById(`dz-${zKey}`);
+        if (slot) {
+          if (placedId) {
+            const matched = STAGE1_CHIPS.find(c => c.id === placedId);
+            slot.textContent = matched ? matched.label : `已放置`;
+            slot.classList.add(`filled`);
+          } else {
+            slot.textContent = (zKey === `lead` || zKey === `photo`) ? `放置標籤` : `點選或拖曳標籤至此`;
+            slot.classList.remove(`filled`);
+          }
+        }
+        if (dz) {
+          dz.classList.remove(`correct`, `wrong`);
+          if (appState.stage1.checked && placedId) {
+            dz.classList.add(placedId === zKey ? `correct` : `wrong`);
+          }
+        }
+      });
+
+      const routingContainer = document.getElementById(`s1-routing-list`);
+      if (routingContainer) {
+        routingContainer.innerHTML = STAGE1_ROUTING.map(item => {
+          const currentVal = appState.stage1.routing[item.id] || ``;
+          let statusClass = ``;
+          let explainHtml = ``;
+          if (appState.stage1.checked && currentVal) {
+            const isOk = currentVal === item.answer;
+            statusClass = isOk ? `correct` : `wrong`;
+            explainHtml = `<div style="font-size: 0.84rem; color: var(--on-surface);">${isOk ? `答對！` : `建議調整：`}${item.explain}</div>`;
+          }
+          const options = STAGE1_SECTIONS.map(sec =>
+            `<option value="${sec}" ${currentVal === sec ? `selected` : ``}>${sec}</option>`
+          ).join(``);
+          return `<div class="routing-card ${statusClass}">
+                    <div style="font-weight: 800; line-height: 1.4;">${item.title}</div>
+                    <div style="font-size: 0.85rem; color: var(--on-surface-variant);">${item.snippet}</div>
+                    <div>
+                      <label class="field-label" for="select-${item.id}">這則新聞屬於哪個版面？</label>
+                      <select id="select-${item.id}" class="riso-select" onchange="updateStage1Routing('${item.id}', this.value)">
+                        <option value="">-- 請選擇報紙版面 --</option>
+                        ${options}
+                      </select>
+                    </div>
+                    ${explainHtml}
+                  </div>`;
+        }).join(``);
+      }
+
+      refreshIcons();
+    }
+
+    function handleChipClick(chipId) {
+      selectedS1Chip = (selectedS1Chip === chipId) ? null : chipId;
+      renderStage1();
+    }
+
+    function handleDragStart(ev, chipId) {
+      selectedS1Chip = chipId;
+      if (ev.dataTransfer) {
+        ev.dataTransfer.setData(`text/plain`, chipId);
+        ev.dataTransfer.effectAllowed = `move`;
+      }
+    }
+
+    function handleDragOver(ev) {
+      ev.preventDefault();
+      if (ev.currentTarget) ev.currentTarget.classList.add(`drag-over`);
+    }
+
+    function handleDragLeave(ev) {
+      if (ev.currentTarget) ev.currentTarget.classList.remove(`drag-over`);
+    }
+
+    function assignChipToZone(chipId, zoneId) {
+      if (!chipId) return;
+      Object.keys(appState.stage1.zones).forEach(k => {
+        if (appState.stage1.zones[k] === chipId) appState.stage1.zones[k] = ``;
+      });
+      appState.stage1.zones[zoneId] = chipId;
+      appState.stage1.checked = false;
+      selectedS1Chip = null;
+      persistState();
+      renderStage1();
+    }
+
+    function handleDrop(ev, zoneId) {
+      ev.preventDefault();
+      if (ev.currentTarget) ev.currentTarget.classList.remove(`drag-over`);
+      const chipId = ev.dataTransfer ? ev.dataTransfer.getData(`text/plain`) : selectedS1Chip;
+      assignChipToZone(chipId || selectedS1Chip, zoneId);
+    }
+
+    function handleZoneClick(zoneId) {
+      if (selectedS1Chip) {
+        assignChipToZone(selectedS1Chip, zoneId);
+      } else if (appState.stage1.zones[zoneId]) {
+        appState.stage1.zones[zoneId] = ``;
+        appState.stage1.checked = false;
+        persistState();
+        renderStage1();
+      }
+    }
+
+    function handleZoneKey(ev, zoneId) {
+      if (ev.key === `Enter` || ev.key === ` `) {
+        ev.preventDefault();
+        handleZoneClick(zoneId);
+      }
+    }
+
+    function updateStage1Routing(itemId, val) {
+      appState.stage1.routing[itemId] = val;
+      appState.stage1.checked = false;
+      persistState();
+    }
+
+    function checkStage1() {
+      const zValues = Object.values(appState.stage1.zones);
+      const rValues = Object.values(appState.stage1.routing);
+      if (zValues.some(v => !v) || rValues.some(v => !v)) {
+        showFeedback(1, `warn`, `還有空格尚未完成！請先將 5 個報紙構造標籤都放進頭版框中，並選完 4 則新聞的版面分類。`);
+        return;
+      }
+
+      let zoneHits = 0;
+      STAGE1_CHIPS.forEach(c => {
+        if (appState.stage1.zones[c.id] === c.id) zoneHits += 1;
+      });
+
+      let routeHits = 0;
+      STAGE1_ROUTING.forEach(r => {
+        if (appState.stage1.routing[r.id] === r.answer) routeHits += 1;
+      });
+
+      const score = Math.round((zoneHits * 10) + (routeHits * 12.5));
+      appState.stage1.checked = true;
+      appState.stage1.score = score;
+      appState.stage1.completed = (zoneHits === 5 && routeHits === 4);
+      persistState();
+      renderStage1();
+      updateHud();
+
+      if (appState.stage1.completed) {
+        showFeedback(1, `success`, `恭喜通關！你獲得滿分 100 分，並解鎖「版面結構師」徽章！報頭、標題、導言、圖說與版面索引已全部正確歸位。`);
+      } else {
+        showFeedback(1, `warn`, `目前得分 ${score} 分（頭版構造答對 ${zoneHits}/5、版面分類答對 ${routeHits}/4）。紅色標記處可重新調整後再試一次！`);
+      }
+    }
+
+    function resetStage1() {
+      appState.stage1 = createDefaultState().stage1;
+      selectedS1Chip = null;
+      hideFeedback(1);
+      persistState();
+      renderStage1();
+      updateHud();
+    }
+
+    /* ============================================================
+       STAGE 2: 新聞偵探 5W1H
+       ============================================================ */
+    function renderStage2() {
+      const cIdx = appState.stage2.activeCase;
+      const caseData = STAGE2_CASES[cIdx];
+
+      [0, 1].forEach(i => {
+        const tab = document.getElementById(`s2-tab-${i}`);
+        if (tab) {
+          tab.classList.toggle(`active`, i === cIdx);
+          tab.classList.toggle(`done`, Boolean(appState.stage2.caseDone[i]));
+        }
+      });
+
+      const caseTitle = document.getElementById(`s2-case-title`);
+      if (caseTitle && caseData) caseTitle.textContent = caseData.title;
+
+      const activeToolObj = W5H_TOOLS.find(t => t.key === appState.stage2.activeTool);
+      const activeToolLabel = document.getElementById(`s2-active-tool-label`);
+      if (activeToolLabel && activeToolObj) activeToolLabel.textContent = activeToolObj.label;
+
+      const palette = document.getElementById(`s2-palette`);
+      if (palette) {
+        palette.innerHTML = W5H_TOOLS.map(tool => {
+          const isActive = appState.stage2.activeTool === tool.key;
+          return `<button type="button" class="w5h-tool ${isActive ? `active` : ``}" onclick="selectStage2Tool('${tool.key}')">
+                    <i data-lucide="tag" aria-hidden="true" width="15" height="15"></i>
+                    <span>${tool.label}</span>
+                  </button>`;
+        }).join(``);
+      }
+
+      const leadBox = document.getElementById(`s2-lead-box`);
+      if (leadBox && caseData) {
+        const userTags = appState.stage2.tags[cIdx];
+        const caseChecked = appState.stage2.caseDone[cIdx] || appState.stage2[`checked_${cIdx}`];
+        leadBox.innerHTML = caseData.segments.map(seg => {
+          if (!seg.answer) return `<span>${seg.text}</span>`;
+          const assigned = userTags[seg.id] || ``;
+          let extraCls = ``;
+          if (caseChecked && assigned) {
+            extraCls = assigned === seg.answer ? `correct` : `wrong`;
+          }
+          const tagPill = assigned ? `<span class="token-tag-pill">${assigned}</span>` : ``;
+          return `<button type="button" class="lead-token ${assigned ? `tagged` : ``} ${extraCls}"
+                          onclick="tagSegment('${seg.id}')">
+                    ${seg.text}${tagPill}
+                  </button>`;
+        }).join(``);
+      }
+
+      const notebook = document.getElementById(`s2-notebook`);
+      if (notebook && caseData) {
+        const userTags = appState.stage2.tags[cIdx];
+        notebook.innerHTML = W5H_TOOLS.map(tool => {
+          const matchedSegs = caseData.segments.filter(s => s.answer && userTags[s.id] === tool.key);
+          const textVal = matchedSegs.length > 0 ? matchedSegs.map(s => s.text).join(`／`) : `尚未標記`;
+          return `<div class="notebook-row">
+                    <div class="notebook-key">${tool.label}</div>
+                    <div class="notebook-val ${matchedSegs.length === 0 ? `empty` : ``}">${textVal}</div>
+                  </div>`;
+        }).join(``);
+      }
+
+      refreshIcons();
+    }
+
+    function switchStage2Case(idx) {
+      appState.stage2.activeCase = idx;
+      hideFeedback(2);
+      persistState();
+      renderStage2();
+    }
+
+    function selectStage2Tool(toolKey) {
+      appState.stage2.activeTool = toolKey;
+      persistState();
+      renderStage2();
+    }
+
+    function tagSegment(segId) {
+      const cIdx = appState.stage2.activeCase;
+      const tool = appState.stage2.activeTool;
+      const current = appState.stage2.tags[cIdx];
+
+      if (current[segId] === tool) {
+        current[segId] = ``;
+      } else {
+        Object.keys(current).forEach(k => {
+          if (current[k] === tool) current[k] = ``;
+        });
+        current[segId] = tool;
+      }
+      appState.stage2[`checked_${cIdx}`] = false;
+      persistState();
+      renderStage2();
+    }
+
+    function checkStage2Case() {
+      const cIdx = appState.stage2.activeCase;
+      const caseData = STAGE2_CASES[cIdx];
+      const userTags = appState.stage2.tags[cIdx];
+      const targets = caseData.segments.filter(s => s.answer !== null);
+
+      const missing = targets.filter(s => !userTags[s.id]);
+      if (missing.length > 0) {
+        showFeedback(2, `warn`, `本案還有 ${missing.length} 個新聞句段尚未貼上標籤！請完成全部 6 個要素後再驗證。`);
+        return;
+      }
+
+      let hits = 0;
+      targets.forEach(s => {
+        if (userTags[s.id] === s.answer) hits += 1;
+      });
+
+      appState.stage2[`checked_${cIdx}`] = true;
+      appState.stage2.caseScores[cIdx] = Math.round((hits / targets.length) * 50);
+      appState.stage2.caseDone[cIdx] = (hits === targets.length);
+      appState.stage2.score = (appState.stage2.caseScores[0] || 0) + (appState.stage2.caseScores[1] || 0);
+      appState.stage2.completed = Boolean(appState.stage2.caseDone[0] && appState.stage2.caseDone[1]);
+
+      persistState();
+      renderStage2();
+      updateHud();
+
+      if (hits === targets.length) {
+        if (appState.stage2.completed) {
+          showFeedback(2, `success`, `兩件新聞導言全數拆解完成！獲得滿分 100 分並解鎖「5W1H神探」徽章！`);
+        } else {
+          const nextIdx = cIdx === 0 ? 1 : 0;
+          showFeedback(2, `success`, `案件${cIdx === 0 ? `一` : `二`}完全正確（50 分）！別忘了切換到「案件${nextIdx === 0 ? `一` : `二`}」完成另一半挑戰。`);
+        }
+      } else {
+        showFeedback(2, `warn`, `本案答對 ${hits} / 6 個要素（小提醒：「Why」說明舉辦原因與目的；「How」說明具體做法與方式）。請修正紅色片段後再驗證！`);
+      }
+    }
+
+    function clearStage2Case() {
+      const cIdx = appState.stage2.activeCase;
+      appState.stage2.tags[cIdx] = { t1: ``, t2: ``, t3: ``, t4: ``, t5: ``, t6: `` };
+      appState.stage2[`checked_${cIdx}`] = false;
+      appState.stage2.caseDone[cIdx] = false;
+      appState.stage2.caseScores[cIdx] = 0;
+      appState.stage2.score = (appState.stage2.caseScores[0] || 0) + (appState.stage2.caseScores[1] || 0);
+      appState.stage2.completed = false;
+      hideFeedback(2);
+      persistState();
+      renderStage2();
+      updateHud();
+    }
+
+    /* ============================================================
+       STAGE 3: 真相放大鏡 (Fact vs Opinion)
+       ============================================================ */
+    function renderStage3() {
+      const magBtn = document.getElementById(`btn-toggle-magnifier`);
+      if (magBtn) {
+        const span = magBtn.querySelector(`span`);
+        if (span) span.textContent = appState.stage3.magnifierOn ? `關閉線索放大鏡` : `開啟放大鏡找線索`;
+      }
+
+      const grid = document.getElementById(`s3-statement-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = STAGE3_STATEMENTS.map((st, idx) => {
+        const chosen = appState.stage3.answers[st.id] || ``;
+        let cardCls = ``;
+        let explainHtml = ``;
+        if (appState.stage3.checked && chosen) {
+          const isOk = chosen === st.answer;
+          cardCls = isOk ? `correct` : `wrong`;
+          explainHtml = `<div class="clue-explain"><strong>${isOk ? `判斷正確：` : `再想一想：`}</strong>${st.explain}</div>`;
+        }
+
+        const sentenceHtml = st.parts.map((part, pIdx) => {
+          if (appState.stage3.magnifierOn && pIdx === st.clueIdx) {
+            return `<span class="clue-highlight">${part}</span>`;
+          }
+          return part;
+        }).join(``);
+
+        return `<article class="statement-card ${cardCls}">
+                  <div style="display: grid; gap: var(--space-sm);">
+                    <span class="latin-mono" style="font-size: 0.74rem; color: var(--on-surface-variant); font-weight: 700;">STATEMENT 0${idx + 1}</span>
+                    <div class="statement-text">${sentenceHtml}</div>
+                  </div>
+                  <div style="display: grid; gap: var(--space-sm);">
+                    <div class="fo-choice-row" role="group" aria-label="語句 ${idx + 1} 分類選擇">
+                      <button type="button" class="fo-btn ${chosen === `Fact` ? `active-fact` : ``}"
+                              onclick="setStage3Answer('${st.id}', 'Fact')">
+                        <i data-lucide="file-check-2" aria-hidden="true" width="16" height="16"></i>
+                        <span>FACT 事實</span>
+                      </button>
+                      <button type="button" class="fo-btn ${chosen === `Opinion` ? `active-opinion` : ``}"
+                              onclick="setStage3Answer('${st.id}', 'Opinion')">
+                        <i data-lucide="message-square-quote" aria-hidden="true" width="16" height="16"></i>
+                        <span>OPINION 觀點</span>
+                      </button>
+                    </div>
+                    ${explainHtml}
+                  </div>
+                </article>`;
+      }).join(``);
+
+      refreshIcons();
+    }
+
+    function toggleMagnifier() {
+      appState.stage3.magnifierOn = !appState.stage3.magnifierOn;
+      persistState();
+      renderStage3();
+    }
+
+    function setStage3Answer(stId, val) {
+      appState.stage3.answers[stId] = val;
+      appState.stage3.checked = false;
+      persistState();
+      renderStage3();
+    }
+
+    function checkStage3() {
+      const vals = Object.values(appState.stage3.answers);
+      if (vals.some(v => !v)) {
+        showFeedback(3, `warn`, `請先為全部 6 則語句都選擇「FACT 事實」或「OPINION 觀點」，再進行核對。`);
+        return;
+      }
+
+      let hits = 0;
+      STAGE3_STATEMENTS.forEach(st => {
+        if (appState.stage3.answers[st.id] === st.answer) hits += 1;
+      });
+
+      const score = Math.round((hits / STAGE3_STATEMENTS.length) * 100);
+      appState.stage3.checked = true;
+      appState.stage3.score = score;
+      appState.stage3.completed = (hits === STAGE3_STATEMENTS.length);
+      persistState();
+      renderStage3();
+      updateHud();
+
+      if (appState.stage3.completed) {
+        showFeedback(3, `success`, `火眼金睛！6 則語句全部分辨正確，獲得 100 分並解鎖「事實放大鏡」徽章！`);
+      } else {
+        showFeedback(3, `warn`, `答對 ${hits} / 6 題（得分 ${score} 分）。試著點選「開啟放大鏡找線索」，觀察畫亮黃底的關鍵詞，修正後再送出！`);
+      }
+    }
+
+    function resetStage3() {
+      appState.stage3 = createDefaultState().stage3;
+      hideFeedback(3);
+      persistState();
+      renderStage3();
+      updateHud();
+    }
+
+    /* ============================================================
+       STAGE 4: 假訊息查核大作戰
+       ============================================================ */
+    function renderStage4() {
+      const grid = document.getElementById(`s4-dossier-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = STAGE4_DOSSIERS.map((dos, idx) => {
+        const ins = appState.stage4.inspected[dos.id];
+        const verdict = appState.stage4.verdicts[dos.id] || ``;
+        let cardCls = ``;
+        let explainHtml = ``;
+        if (appState.stage4.checked && verdict) {
+          const isOk = verdict === dos.answer;
+          cardCls = isOk ? `correct` : `wrong`;
+          explainHtml = `<div class="clue-explain"><strong>${isOk ? `查核正確：` : `查核提醒：`}</strong>${dos.explain}</div>`;
+        }
+
+        const verdictOptions = STAGE4_VERDICTS.map(v =>
+          `<option value="${v.value}" ${verdict === v.value ? `selected` : ``}>${v.label}</option>`
+        ).join(``);
+
+        return `<article class="dossier-card ${cardCls}">
+                  <div style="display: grid; gap: var(--space-sm);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-xs);">
+                      <span class="stamp stamp--outline latin-mono">CASE 0${idx + 1}</span>
+                      <span style="font-size: 0.78rem; font-weight: 700; color: var(--on-surface-variant);">
+                        已查核 ${[ins.author, ins.date, ins.authority].filter(Boolean).length} / 3 項
+                      </span>
+                    </div>
+                    <h3 style="font-size: 1.08rem;">${dos.headline}</h3>
+                    <p style="font-size: 0.9rem; color: var(--on-surface-variant);">${dos.preview}</p>
+                    <div class="dossier-meta">
+                      <div><strong>標示來源：</strong>${dos.sourceDisplay}</div>
+                      <div><strong>標示時間：</strong>${dos.dateDisplay}</div>
+                    </div>
+                  </div>
+
+                  <div style="display: grid; gap: var(--space-sm);">
+                    <div class="field-label" style="margin-bottom: 0;">點擊放大鏡展開查核線索</div>
+                    <div class="inspect-btns">
+                      <button type="button" class="inspect-btn ${ins.author ? `revealed` : ``}" onclick="toggleInspect('${dos.id}', 'author')">
+                        <span>1. 檢查作者與發布來源</span>
+                        <i data-lucide="${ins.author ? `eye` : `search`}" aria-hidden="true" width="16" height="16"></i>
+                      </button>
+                      ${ins.author ? `<div class="inspect-finding">${dos.checks.author}</div>` : ``}
+
+                      <button type="button" class="inspect-btn ${ins.date ? `revealed` : ``}" onclick="toggleInspect('${dos.id}', 'date')">
+                        <span>2. 核對時間與圖片脈絡</span>
+                        <i data-lucide="${ins.date ? `eye` : `search`}" aria-hidden="true" width="16" height="16"></i>
+                      </button>
+                      ${ins.date ? `<div class="inspect-finding">${dos.checks.date}</div>` : ``}
+
+                      <button type="button" class="inspect-btn ${ins.authority ? `revealed` : ``}" onclick="toggleInspect('${dos.id}', 'authority')">
+                        <span>3. 比對官方／權威資料庫</span>
+                        <i data-lucide="${ins.authority ? `eye` : `search`}" aria-hidden="true" width="16" height="16"></i>
+                      </button>
+                      ${ins.authority ? `<div class="inspect-finding">${dos.checks.authority}</div>` : ``}
+                    </div>
+
+                    <div class="verdict-group">
+                      <label class="field-label" for="verdict-${dos.id}">最終查核判定</label>
+                      <select id="verdict-${dos.id}" class="riso-select" onchange="setStage4Verdict('${dos.id}', this.value)">
+                        <option value="">-- 請選擇資訊可信度 --</option>
+                        ${verdictOptions}
+                      </select>
+                    </div>
+                    ${explainHtml}
+                  </div>
+                </article>`;
+      }).join(``);
+
+      refreshIcons();
+    }
+
+    function toggleInspect(dossierId, field) {
+      appState.stage4.inspected[dossierId][field] = !appState.stage4.inspected[dossierId][field];
+      persistState();
+      renderStage4();
+    }
+
+    function setStage4Verdict(dossierId, val) {
+      appState.stage4.verdicts[dossierId] = val;
+      appState.stage4.checked = false;
+      persistState();
+    }
+
+    function checkStage4() {
+      const allChosen = STAGE4_DOSSIERS.every(d => Boolean(appState.stage4.verdicts[d.id]));
+      if (!allChosen) {
+        showFeedback(4, `warn`, `還有情報案件尚未做出判定！請展開線索後，為全部 3 份案件選擇查核結果。`);
+        return;
+      }
+
+      let hits = 0;
+      let inspectBonus = 0;
+      STAGE4_DOSSIERS.forEach(d => {
+        if (appState.stage4.verdicts[d.id] === d.answer) hits += 1;
+        const ins = appState.stage4.inspected[d.id];
+        if (ins.author && ins.date && ins.authority) inspectBonus += 1;
+      });
+
+      const score = Math.round((hits * 30) + (inspectBonus === 3 ? 10 : inspectBonus * 3));
+      appState.stage4.checked = true;
+      appState.stage4.score = Math.min(100, score);
+      appState.stage4.completed = (hits === 3);
+      persistState();
+      renderStage4();
+      updateHud();
+
+      if (appState.stage4.completed) {
+        if (inspectBonus === 3) {
+          showFeedback(4, `success`, `專業查核力滿點！你完整查閱所有佐證並準確識別假訊息與舊聞誤導，獲得 100 分並解鎖「查核守門員」徽章！`);
+        } else {
+          showFeedback(4, `success`, `三件判定皆正確（目前 ${appState.stage4.score} 分），已解鎖「查核守門員」徽章！若點開全部 9 項查核線索可達 100 分滿分。`);
+        }
+      } else {
+        showFeedback(4, `warn`, `目前判定答對 ${hits} / 3 件。建議先展開每張卡片的三個查核放大鏡，從「作者、時間、官方佐證」找線索後再判定！`);
+      }
+    }
+
+    function resetStage4() {
+      appState.stage4 = createDefaultState().stage4;
+      hideFeedback(4);
+      persistState();
+      renderStage4();
+      updateHud();
+    }
+
+    /* ============================================================
+       STAGE 5: 主題剪報策展人 & Certificate
+       ============================================================ */
+    function renderStage5() {
+      const selectedIds = appState.stage5.selectedClippings;
+
+      const countSpan = document.getElementById(`s5-selected-count`);
+      if (countSpan) countSpan.textContent = String(selectedIds.length);
+
+      const pool = document.getElementById(`s5-clipping-pool`);
+      if (pool) {
+        pool.innerHTML = STAGE5_CLIPPINGS.map(clip => {
+          const isSel = selectedIds.includes(clip.id);
+          return `<button type="button" class="clipping-card ${isSel ? `selected` : ``}" onclick="toggleClipping('${clip.id}')">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-xs);">
+                      <span class="stamp ${isSel ? `stamp--yellow` : ``}" style="font-size: 0.72rem; padding: 2px 10px;">${clip.section}</span>
+                      <span style="font-family: var(--font-label); font-size: 0.76rem; color: var(--on-surface-variant);">${clip.date}</span>
+                    </div>
+                    <strong style="font-size: 0.96rem; line-height: 1.4;">${clip.title}</strong>
+                    <span style="font-size: 0.84rem; color: var(--on-surface-variant);">${clip.summary}</span>
+                  </button>`;
+        }).join(``);
+      }
+
+      const nameInput = document.getElementById(`s5-curator-name`);
+      if (nameInput && nameInput.value !== appState.stage5.name) nameInput.value = appState.stage5.name;
+
+      const themeSelect = document.getElementById(`s5-theme-select`);
+      if (themeSelect) themeSelect.value = appState.stage5.theme;
+
+      const albumInput = document.getElementById(`s5-album-title`);
+      if (albumInput && albumInput.value !== appState.stage5.albumTitle) albumInput.value = appState.stage5.albumTitle;
+
+      const reflInput = document.getElementById(`s5-reflection`);
+      if (reflInput && reflInput.value !== appState.stage5.reflection) reflInput.value = appState.stage5.reflection;
+
+      const charSpan = document.getElementById(`s5-char-count`);
+      if (charSpan) charSpan.textContent = String(appState.stage5.reflection.trim().length);
+
+      renderCertificatePreview();
+      refreshIcons();
+    }
+
+    function toggleClipping(clipId) {
+      const list = appState.stage5.selectedClippings.slice();
+      const idx = list.indexOf(clipId);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+        if (list.length >= 3) {
+          showFeedback(5, `warn`, `最多可挑選 3 則剪報進行策展！若要更換新聞，請先取消一則已選剪報。`);
+          return;
+        }
+        list.push(clipId);
+      }
+      hideFeedback(5);
+      appState.stage5.selectedClippings = list;
+      persistState();
+      renderStage5();
+    }
+
+    function updateCuratorInput(field, value) {
+      appState.stage5[field] = value;
+      if (field === `reflection`) {
+        const charSpan = document.getElementById(`s5-char-count`);
+        if (charSpan) charSpan.textContent = String(value.trim().length);
+      }
+      persistState();
+      renderCertificatePreview();
+    }
+
+    function generateCertificate() {
+      const name = appState.stage5.name.trim();
+      const album = appState.stage5.albumTitle.trim();
+      const refl = appState.stage5.reflection.trim();
+      const selCount = appState.stage5.selectedClippings.length;
+
+      if (selCount < 2) {
+        showFeedback(5, `warn`, `請至少挑選 2 則新聞剪報（目前選擇 ${selCount} 則）以組成主題剪報展板。`);
+        return;
+      }
+      if (!name) {
+        showFeedback(5, `warn`, `請填寫「策展人姓名或暱稱」，才能印製專屬達人證書！`);
+        return;
+      }
+      if (!album) {
+        showFeedback(5, `warn`, `請為你的剪報集填寫「剪報專輯名稱」。`);
+        return;
+      }
+      if (refl.length < 15) {
+        showFeedback(5, `warn`, `請撰寫至少 15 字的閱讀心得與媒體觀察（目前 ${refl.length} 字）。`);
+        return;
+      }
+
+      appState.stage5.generated = true;
+      appState.stage5.score = 100;
+      appState.stage5.completed = true;
+      persistState();
+      renderStage5();
+      updateHud();
+
+      showFeedback(5, `success`, `專屬主題剪報與「媒體素養達人證書」已生成！你已獲得「剪報策展人」徽章，現在可下載 PNG 圖檔或純文字筆記保存成果。`);
+    }
+
+    function renderCertificatePreview() {
+      const nameDisplay = document.getElementById(`cert-name-display`);
+      if (nameDisplay) {
+        nameDisplay.textContent = appState.stage5.name.trim() || `尚未填寫姓名`;
+      }
+
+      const albumDisplay = document.getElementById(`cert-album-display`);
+      if (albumDisplay) {
+        const themeText = appState.stage5.theme || ``;
+        const albumText = appState.stage5.albumTitle.trim() || `未命名專輯`;
+        albumDisplay.textContent = `${themeText}｜${albumText}`;
+      }
+
+      const selClips = STAGE5_CLIPPINGS.filter(c => appState.stage5.selectedClippings.includes(c.id));
+      const clipCountEl = document.getElementById(`cert-clip-count`);
+      if (clipCountEl) clipCountEl.textContent = String(selClips.length);
+
+      const clipsPreview = document.getElementById(`cert-clippings-preview`);
+      if (clipsPreview) {
+        if (selClips.length === 0) {
+          clipsPreview.innerHTML = `<div class="ink-block--recessed" style="grid-column: 1 / -1;">尚未選取新聞剪報。請在上方挑選 2 至 3 則感興趣的新聞。</div>`;
+        } else {
+          clipsPreview.innerHTML = selClips.map(c =>
+            `<div class="cert-clip-item">
+               <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--primary); font-weight: 700;">
+                 <span>${c.section}</span>
+                 <span class="latin-mono">${c.date}</span>
+               </div>
+               <strong style="font-size: 0.92rem; line-height: 1.35;">${c.title}</strong>
+               <span style="font-size: 0.82rem; color: var(--on-surface-variant);">${c.summary}</span>
+             </div>`
+          ).join(``);
+        }
+      }
+
+      const reflDisplay = document.getElementById(`cert-reflection-display`);
+      if (reflDisplay) {
+        reflDisplay.textContent = appState.stage5.reflection.trim() || `完成心得撰寫後，你的閱讀筆記將呈現於此處並一同收錄至證書中。`;
+      }
+
+      const stampRow = document.getElementById(`cert-stamps-row`);
+      if (stampRow) {
+        const badgeNames = [
+          { ok: appState.stage1.completed, label: `版面結構師` },
+          { ok: appState.stage2.completed, label: `5W1H神探` },
+          { ok: appState.stage3.completed, label: `事實放大鏡` },
+          { ok: appState.stage4.completed, label: `查核守門員` },
+          { ok: appState.stage5.completed, label: `剪報策展人` }
+        ];
+        stampRow.innerHTML = badgeNames.map(b =>
+          `<span class="mini-badge ${b.ok ? `earned` : ``}">${b.label}</span>`
+        ).join(``);
+      }
+
+      const btnPng = document.getElementById(`btn-download-png`);
+      const btnTxt = document.getElementById(`btn-download-txt`);
+      const canDownload = Boolean(appState.stage5.generated);
+      if (btnPng) btnPng.disabled = !canDownload;
+      if (btnTxt) btnTxt.disabled = !canDownload;
+    }
+
+    function drawWrappedCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const chars = Array.from(text);
+      let line = ``;
+      let currentY = y;
+      let linesDrawn = 0;
+
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i];
+        if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+          ctx.fillText(line, x, currentY);
+          line = chars[i];
+          currentY += lineHeight;
+          linesDrawn += 1;
+          if (maxLines && linesDrawn >= maxLines - 1) {
+            const rest = chars.slice(i).join(``);
+            let clipped = rest;
+            while (ctx.measureText(clipped + `…`).width > maxWidth && clipped.length > 0) {
+              clipped = clipped.slice(0, -1);
+            }
+            ctx.fillText(clipped + (clipped.length < rest.length ? `…` : ``), x, currentY);
+            return currentY + lineHeight;
+          }
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, currentY);
+        currentY += lineHeight;
+      }
+      return currentY;
+    }
+
+    function downloadCertificatePng() {
+      const canvas = document.getElementById(`cert-export-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const bg = styles.getPropertyValue(`--background`).trim();
+      const white = styles.getPropertyValue(`--surface-container-low`).trim();
+      const yellow = styles.getPropertyValue(`--surface-container-high`).trim();
+      const navy = styles.getPropertyValue(`--on-surface`).trim();
+      const primary = styles.getPropertyValue(`--primary`).trim();
+      const secondary = styles.getPropertyValue(`--secondary`).trim();
+      const tertiary = styles.getPropertyValue(`--tertiary`).trim();
+      const accentYellow = styles.getPropertyValue(`--primary-container`).trim();
+
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Offset shadow frame
+      ctx.fillStyle = primary;
+      ctx.fillRect(54, 54, w - 96, h - 96);
+
+      ctx.fillStyle = white;
+      ctx.fillRect(42, 42, w - 96, h - 96);
+      ctx.strokeStyle = navy;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(42, 42, w - 96, h - 96);
+
+      ctx.save();
+      ctx.setLineDash([10, 8]);
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(64, 64, w - 140, h - 140);
+      ctx.restore();
+
+      // Header Pill
+      ctx.fillStyle = accentYellow;
+      ctx.fillRect(92, 92, 340, 38);
+      ctx.strokeStyle = navy;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(92, 92, 340, 38);
+      ctx.fillStyle = navy;
+      ctx.font = `700 18px "Space Mono", "Noto Sans TC", sans-serif`;
+      ctx.fillText(`MEDIA LITERACY CERTIFICATE`, 112, 118);
+
+      // Misregistered Title
+      ctx.font = `900 44px "Noto Sans TC", sans-serif`;
+      ctx.fillStyle = secondary;
+      ctx.fillText(`媒體素養與資訊探索達人證書`, 95, 192);
+      ctx.fillStyle = primary;
+      ctx.fillText(`媒體素養與資訊探索達人證書`, 92, 189);
+
+      // Total Score Box
+      const totalScore = appState.stage1.score + appState.stage2.score + appState.stage3.score + appState.stage4.score + appState.stage5.score;
+      ctx.fillStyle = tertiary;
+      ctx.font = `900 34px "Noto Sans TC", sans-serif`;
+      ctx.fillText(`總積分：${totalScore} / 500 分`, 880, 185);
+
+      ctx.strokeStyle = navy;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(92, 218);
+      ctx.lineTo(w - 92, 218);
+      ctx.stroke();
+
+      // Recipient & Album
+      const curatorName = appState.stage5.name.trim() || `圖書館讀者`;
+      ctx.fillStyle = navy;
+      ctx.font = `700 20px "Noto Sans TC", sans-serif`;
+      ctx.fillText(`特此認證主題剪報策展人：`, 92, 264);
+      ctx.fillStyle = primary;
+      ctx.font = `900 38px "Noto Sans TC", sans-serif`;
+      ctx.fillText(curatorName, 345, 266);
+
+      ctx.fillStyle = navy;
+      ctx.font = `700 22px "Noto Sans TC", sans-serif`;
+      ctx.fillText(`策展專輯：${appState.stage5.theme} — ${appState.stage5.albumTitle.trim()}`, 92, 314);
+
+      // Selected Clippings Summary
+      ctx.fillStyle = navy;
+      ctx.font = `700 18px "Noto Sans TC", sans-serif`;
+      ctx.fillText(`精選主題剪報作品：`, 92, 362);
+
+      const selClips = STAGE5_CLIPPINGS.filter(c => appState.stage5.selectedClippings.includes(c.id));
+      let clipY = 396;
+      selClips.forEach((c, idx) => {
+        ctx.fillStyle = bg;
+        ctx.fillRect(92, clipY - 24, w - 184, 44);
+        ctx.strokeStyle = navy;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(92, clipY - 24, w - 184, 44);
+        ctx.fillStyle = navy;
+        ctx.font = `700 18px "Noto Sans TC", sans-serif`;
+        ctx.fillText(`${idx + 1}. 【${c.section}】${c.title}（${c.date}）`, 108, clipY + 4);
+        clipY += 56;
+      });
+
+      // Reflection Box
+      const reflTop = Math.max(580, clipY + 10);
+      ctx.fillStyle = yellow;
+      ctx.fillRect(92, reflTop, w - 184, 130);
+      ctx.strokeStyle = navy;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(92, reflTop, w - 184, 130);
+
+      ctx.fillStyle = navy;
+      ctx.font = `700 18px "Noto Sans TC", sans-serif`;
+      ctx.fillText(`策展人閱讀心得與觀察：`, 110, reflTop + 30);
+
+      ctx.font = `400 19px "Noto Sans TC", sans-serif`;
+      drawWrappedCanvasText(ctx, appState.stage5.reflection.trim(), 110, reflTop + 62, w - 220, 28, 3);
+
+      // Footer Stamps & Date
+      ctx.fillStyle = navy;
+      ctx.font = `700 18px "Space Mono", "Noto Sans TC", sans-serif`;
+      const badges = [
+        { ok: appState.stage1.completed, t: `版面結構師` },
+        { ok: appState.stage2.completed, t: `5W1H神探` },
+        { ok: appState.stage3.completed, t: `事實放大鏡` },
+        { ok: appState.stage4.completed, t: `查核守門員` },
+        { ok: appState.stage5.completed, t: `剪報策展人` }
+      ];
+      let bx = 92;
+      badges.forEach(b => {
+        ctx.fillStyle = b.ok ? accentYellow : bg;
+        ctx.fillRect(bx, 742, 138, 36);
+        ctx.strokeStyle = navy;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, 742, 138, 36);
+        ctx.fillStyle = navy;
+        ctx.font = `700 15px "Noto Sans TC", sans-serif`;
+        ctx.fillText(b.ok ? `★ ${b.t}` : `○ ${b.t}`, bx + 12, 766);
+        bx += 150;
+      });
+
+      ctx.fillStyle = navy;
+      ctx.font = `700 18px "Space Mono", "Noto Sans TC", sans-serif`;
+      ctx.fillText(`2026年12月13日 認證`, 940, 766);
+
+      const dataUrl = canvas.toDataURL(`image/png`);
+      const base64Data = dataUrl.split(`,`)[1];
+      triggerDownloadCompat({
+        content: base64Data,
+        contentType: `image/png`,
+        encoding: `base64`,
+        filename: `媒體素養達人證書_${curatorName}.png`
+      });
+    }
+
+    function downloadClippingTxt() {
+      const curatorName = appState.stage5.name.trim() || `圖書館讀者`;
+      const totalScore = appState.stage1.score + appState.stage2.score + appState.stage3.score + appState.stage4.score + appState.stage5.score;
+      const selClips = STAGE5_CLIPPINGS.filter(c => appState.stage5.selectedClippings.includes(c.id));
+
+      const lines = [
+        `==================================================`,
+        `媒體素養與資訊探索五關卡｜主題剪報策展紀錄`,
+        `==================================================`,
+        `策展人：${curatorName}`,
+        `策展主題：${appState.stage5.theme}`,
+        `專輯名稱：${appState.stage5.albumTitle.trim()}`,
+        `總積分：${totalScore} / 500 分`,
+        `認證日期：2026年12月13日`,
+        ``,
+        `【精選新聞剪報】`,
+        ...selClips.map((c, i) => `${i + 1}. [${c.section} | ${c.date}] ${c.title}\n   摘要：${c.summary}`),
+        ``,
+        `【閱讀心得與媒體觀察】`,
+        appState.stage5.reflection.trim(),
+        `==================================================`
+      ].join(`\n`);
+
+      triggerDownloadCompat({
+        content: lines,
+        contentType: `text/plain`,
+        encoding: `UTF-8`,
+        filename: `主題剪報筆記_${curatorName}.txt`
+      });
+    }
+
+    function triggerDownloadCompat(payload) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload(payload);
+        return;
+      }
+      const mime = payload.contentType;
+      const href = payload.encoding === `base64`
+        ? `data:${mime};base64,${payload.content}`
+        : `data:${mime};charset=utf-8,${encodeURIComponent(payload.content)}`;
+      const link = document.createElement(`a`);
+      link.href = href;
+      link.download = payload.filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    /* ============================================================
+       Init & Render All
+       ============================================================ */
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderAll() {
+      renderStage1();
+      renderStage2();
+      renderStage3();
+      renderStage4();
+      renderStage5();
+      updateHud();
+      refreshIcons();
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            appState = mergeSavedState(saved);
+          }
+        }
+      } catch (err) {
+        appState = createDefaultState();
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
